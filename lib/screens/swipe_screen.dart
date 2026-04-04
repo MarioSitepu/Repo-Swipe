@@ -106,8 +106,8 @@ class _SwipeScreenState extends State<SwipeScreen> {
                               label: Text(lang),
                               selected: isSelected,
                               onSelected: (_) => repoProvider.setLanguage(lang),
-                              backgroundColor: Colors.white.withValues(alpha: 0.05),
-                              selectedColor: Colors.blueAccent.withValues(alpha: 0.2),
+                              backgroundColor: Colors.white.withOpacity(0.05),
+                              selectedColor: Colors.blueAccent.withOpacity(0.2),
                               checkmarkColor: Colors.blueAccent,
                               labelStyle: TextStyle(
                                 color: isSelected ? Colors.blueAccent : Colors.white70,
@@ -117,7 +117,7 @@ class _SwipeScreenState extends State<SwipeScreen> {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20),
                                 side: BorderSide(
-                                  color: isSelected ? Colors.blueAccent : Colors.white10,
+                                  color: isSelected ? Colors.blueAccent : Colors.white.withOpacity(0.1),
                                 ),
                               ),
                             ),
@@ -227,7 +227,7 @@ class _SwipeScreenState extends State<SwipeScreen> {
               icon: const Icon(Icons.refresh),
               label: const Text("Refresh List"),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blueAccent.withValues(alpha: 0.1),
+                backgroundColor: Colors.blueAccent.withOpacity(0.1),
                 foregroundColor: Colors.blueAccent,
                 side: const BorderSide(color: Colors.blueAccent),
               ),
@@ -331,7 +331,7 @@ class _SwipeScreenState extends State<SwipeScreen> {
           content: Text("Starred ${swipedRepo.name}!"),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          backgroundColor: Colors.greenAccent.withValues(alpha: 0.9),
+          backgroundColor: Colors.greenAccent.withOpacity(0.9),
           duration: const Duration(seconds: 1),
         ),
       );
@@ -358,12 +358,12 @@ class _SwipeScreenState extends State<SwipeScreen> {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: color.withValues(alpha: 0.4),
+              color: color.withOpacity(0.4),
               blurRadius: 15,
               offset: const Offset(0, 5),
             )
           ],
-          border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+          border: Border.all(color: Colors.white.withOpacity(0.05)),
         ),
         child: Icon(icon, color: color, size: isBig ? 36 : 26),
       ),
@@ -392,12 +392,12 @@ class RepoCard extends StatelessWidget {
         color: const Color(0xFF1E1E1E),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.6),
+            color: Colors.black.withOpacity(0.6),
             blurRadius: 25,
             offset: const Offset(0, 15),
           ),
         ],
-        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+        border: Border.all(color: Colors.white.withOpacity(0.05)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
@@ -438,7 +438,7 @@ class RepoCard extends StatelessWidget {
                         end: Alignment.bottomCenter,
                         colors: [
                           Colors.transparent,
-                          Colors.black.withValues(alpha: 0.8),
+                          Colors.black.withOpacity(0.8),
                         ],
                       ),
                     ),
@@ -480,7 +480,7 @@ class RepoCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.6),
+                        color: Colors.black.withOpacity(0.6),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: Colors.white10),
                       ),
@@ -516,9 +516,9 @@ class RepoCard extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: Colors.blueAccent.withValues(alpha: 0.1),
+                              color: Colors.blueAccent.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.2)),
+                              border: Border.all(color: Colors.blueAccent.withOpacity(0.2)),
                             ),
                             child: Text(
                               topic,
@@ -564,7 +564,7 @@ class RepoCard extends StatelessWidget {
   Widget _infoStat(IconData icon, String value, Color color) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: color.withValues(alpha: 0.7)),
+        Icon(icon, size: 16, color: color.withOpacity(0.7)),
         const SizedBox(width: 6),
         Text(
           value,

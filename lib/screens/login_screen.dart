@@ -70,12 +70,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
           Positioned(
             top: -100,
             right: -100,
-            child: _blurCircle(Colors.blueAccent.withValues(alpha: 0.1), 300),
+            child: _blurCircle(Colors.blueAccent.withOpacity(0.1), 300),
           ),
           Positioned(
             bottom: -50,
             left: -50,
-            child: _blurCircle(Colors.purpleAccent.withValues(alpha: 0.1), 250),
+            child: _blurCircle(Colors.purpleAccent.withOpacity(0.1), 250),
           ),
 
           // Content
@@ -96,7 +96,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white10),
-                            color: Colors.white.withValues(alpha: 0.05),
+                            color: Colors.white.withOpacity(0.05),
                           ),
                           child: const Icon(
                             Icons.code_rounded,
@@ -186,9 +186,9 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         child: Container(
           padding: const EdgeInsets.all(30),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
+            color: Colors.white.withOpacity(0.05),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            border: Border.all(color: Colors.white.withOpacity(0.1)),
           ),
           child: child,
         ),
@@ -214,7 +214,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: color.withValues(alpha: 0.3),
+                color: color.withOpacity(0.3),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               )

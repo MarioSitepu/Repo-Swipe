@@ -49,7 +49,7 @@ class StarredListScreen extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.star_outline_rounded, size: 80, color: Colors.white.withValues(alpha: 0.2)),
+          Icon(Icons.star_outline_rounded, size: 80, color: Colors.white.withOpacity(0.2)),
           const SizedBox(height: 20),
           Text(
             "No starred repos yet",
@@ -58,7 +58,7 @@ class StarredListScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             "Swipe right on repos you like!",
-            style: GoogleFonts.poppins(color: Colors.white38, fontSize: 14),
+            style: GoogleFonts.poppins(color: Colors.white.withOpacity(0.38), fontSize: 14),
           ),
         ],
       ),
@@ -74,7 +74,7 @@ class StarredListScreen extends StatelessWidget {
         padding: const EdgeInsets.only(right: 20),
         margin: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.redAccent.withValues(alpha: 0.8),
+          color: Colors.redAccent.withOpacity(0.8),
           borderRadius: BorderRadius.circular(16),
         ),
         child: const Icon(Icons.delete_outline, color: Colors.white),
@@ -83,11 +83,11 @@ class StarredListScreen extends StatelessWidget {
         context.read<RepoProvider>().unstarRepo(repo);
       },
       child: Card(
-        color: Colors.white.withValues(alpha: 0.05),
+        color: Colors.white.withOpacity(0.05),
         margin: const EdgeInsets.symmetric(vertical: 8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+          side: BorderSide(color: Colors.white.withOpacity(0.1)),
         ),
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
