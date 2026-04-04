@@ -18,11 +18,21 @@ class SwipeScreen extends StatefulWidget {
 
 class _SwipeScreenState extends State<SwipeScreen> {
   final AppinioSwiperController controller = AppinioSwiperController();
+  
+  // Swipe feedback state
+  AxisDirection? _currentDirection;
+  
+  // Last swiped repo for undo logic
+  Repo? _lastSwipedRepo;
+  bool _wasLastStarred = false;
+
+  final List<String> _languages = [
+    'All', 'Dart', 'Python', 'JavaScript', 'TypeScript', 'Go', 'Rust', 'Java'
+  ];
 
   @override
   void initState() {
     super.initState();
-    // Fetch repos on init
     Future.microtask(() => context.read<RepoProvider>().init());
   }
 
@@ -43,38 +53,74 @@ class _SwipeScreenState extends State<SwipeScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              // Enhanced Header
+              // Header & Language Filter
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.logout_rounded, color: Colors.white70),
-                      onPressed: widget.onLogout,
-                    ),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Icon(Icons.code_rounded, color: Colors.blueAccent, size: 28),
-                        const SizedBox(width: 8),
-                        Text(
-                          "RepoSwipe",
-                          style: GoogleFonts.firaCode(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
+                        IconButton(
+                          icon: const Icon(Icons.logout_rounded, color: Colors.white70),
+                          onPressed: widget.onLogout,
+                        ),
+                        Row(
+                          children: [
+                            const Icon(Icons.code_rounded, color: Colors.blueAccent, size: 28),
+                            const SizedBox(width: 8),
+                            Text(
+                              "RepoSwipe",
+                              style: GoogleFonts.firaCode(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.star_rounded, color: Colors.amber, size: 28),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const StarredListScreen()),
+                            );
+                          },
                         ),
                       ],
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.star_rounded, color: Colors.amber, size: 28),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const StarredListScreen()),
-                        );
-                      },
+                    // Language Filter Chips
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Row(
+                        children: _languages.map((lang) {
+                          final isSelected = repoProvider.selectedLanguage == lang;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(lang),
+                              selected: isSelected,
+                              onSelected: (_) => repoProvider.setLanguage(lang),
+                              backgroundColor: Colors.white.withValues(alpha: 0.05),
+                              selectedColor: Colors.blueAccent.withValues(alpha: 0.2),
+                              checkmarkColor: Colors.blueAccent,
+                              labelStyle: TextStyle(
+                                color: isSelected ? Colors.blueAccent : Colors.white70,
+                                fontSize: 13,
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                                side: BorderSide(
+                                  color: isSelected ? Colors.blueAccent : Colors.white10,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
                     ),
                   ],
                 ),
@@ -82,7 +128,17 @@ class _SwipeScreenState extends State<SwipeScreen> {
               
               // Content Area
               Expanded(
-                child: _buildContent(repoProvider, repos),
+                child: Column(
+                  children: [
+                    if (repoProvider.isPaginating)
+                      const LinearProgressIndicator(
+                        backgroundColor: Colors.transparent,
+                        color: Colors.blueAccent,
+                        minHeight: 2,
+                      ),
+                    Expanded(child: _buildContent(repoProvider, repos)),
+                  ],
+                ),
               ),
 
               // Optimized Controls
@@ -104,9 +160,18 @@ class _SwipeScreenState extends State<SwipeScreen> {
                         onTap: () => controller.swipeRight(),
                       ),
                       _actionButton(
-                        icon: Icons.bookmark_outline_rounded,
+                        icon: Icons.refresh_rounded,
                         color: const Color(0xFFFFAB40),
-                        onTap: () {},
+                        onTap: () {
+                          if (_lastSwipedRepo != null) {
+                            controller.unswipe();
+                            if (_wasLastStarred) {
+                              repoProvider.unstarRepo(_lastSwipedRepo!);
+                            }
+                            _lastSwipedRepo = null;
+                            _wasLastStarred = false;
+                          }
+                        },
                       ),
                     ],
                   ),
@@ -139,7 +204,33 @@ class _SwipeScreenState extends State<SwipeScreen> {
 
     if (repos.isEmpty) {
       return Center(
-        child: Text("No repositories found.", style: GoogleFonts.poppins(color: Colors.white70)),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.inventory_2_outlined, color: Colors.white24, size: 80),
+            const SizedBox(height: 20),
+            Text(
+              "No more repositories found.",
+              style: GoogleFonts.poppins(color: Colors.white70, fontSize: 18),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              "Try changing your language filter.",
+              style: GoogleFonts.poppins(color: Colors.white38),
+            ),
+            const SizedBox(height: 30),
+            ElevatedButton.icon(
+              onPressed: () => provider.fetchRepos(),
+              icon: const Icon(Icons.refresh),
+              label: const Text("Refresh List"),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blueAccent.withValues(alpha: 0.1),
+                foregroundColor: Colors.blueAccent,
+                side: const BorderSide(color: Colors.blueAccent),
+              ),
+            ),
+          ],
+        ),
       );
     }
 
@@ -149,32 +240,103 @@ class _SwipeScreenState extends State<SwipeScreen> {
         controller: controller,
         cardCount: repos.length,
         onSwipeEnd: _onSwipeEnd,
+        onCardPositionChanged: (position) {
+          final dx = position.offset.dx;
+          if (dx > 40 && _currentDirection != AxisDirection.right) {
+            setState(() {
+              _currentDirection = AxisDirection.right;
+            });
+          } else if (dx < -40 && _currentDirection != AxisDirection.left) {
+            setState(() {
+              _currentDirection = AxisDirection.left;
+            });
+          } else if (dx.abs() <= 40 && _currentDirection != null) {
+            setState(() {
+              _currentDirection = null;
+            });
+          }
+        },
         cardBuilder: (BuildContext context, int index) {
-          return RepoCard(repo: repos[index]);
+          return Stack(
+            children: [
+              RepoCard(repo: repos[index]),
+              if (_currentDirection == AxisDirection.right)
+                Positioned(
+                  top: 50,
+                  left: 30,
+                  child: Transform.rotate(
+                    angle: -0.5,
+                    child: _stamp("LIKE", Colors.greenAccent),
+                  ),
+                ),
+              if (_currentDirection == AxisDirection.left)
+                Positioned(
+                  top: 50,
+                  right: 30,
+                  child: Transform.rotate(
+                    angle: 0.5,
+                    child: _stamp("NOPE", Colors.redAccent),
+                  ),
+                ),
+            ],
+          );
         },
       ),
     );
   }
 
+  Widget _stamp(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        border: Border.all(color: color, width: 4),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: color,
+          fontSize: 42,
+          fontWeight: FontWeight.bold,
+          letterSpacing: 2,
+        ),
+      ),
+    );
+  }
+
   void _onSwipeEnd(int? previousIndex, int? currentIndex, SwiperActivity? activity) {
+    setState(() {
+      _currentDirection = null;
+    });
+
     if (previousIndex == null) return;
     
     final repoProvider = context.read<RepoProvider>();
     final repos = repoProvider.repos;
+    final swipedRepo = repos[previousIndex];
+
+    // Store for undo
+    _lastSwipedRepo = swipedRepo;
+    _wasLastStarred = false;
 
     if (activity is Swipe && activity.direction == AxisDirection.right) {
-      final starredRepo = repos[previousIndex];
-      repoProvider.starRepo(starredRepo);
+      _wasLastStarred = true;
+      repoProvider.starRepo(swipedRepo);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Starred ${starredRepo.name}!"),
+          content: Text("Starred ${swipedRepo.name}!"),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          backgroundColor: Colors.blueAccent.withValues(alpha: 0.9),
+          backgroundColor: Colors.greenAccent.withValues(alpha: 0.9),
           duration: const Duration(seconds: 1),
         ),
       );
+    }
+
+    // Pagination check: if 5 cards left, fetch next page
+    if (currentIndex != null && repos.length - currentIndex <= 5) {
+      repoProvider.fetchNextPage();
     }
   }
 
@@ -248,6 +410,22 @@ class RepoCard extends StatelessWidget {
                   Image.network(
                     repo.ownerAvatar,
                     fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Center(
+                        child: CircularProgressIndicator(
+                          value: loadingProgress.expectedTotalBytes != null
+                              ? loadingProgress.cumulativeBytesLoaded /
+                                  loadingProgress.expectedTotalBytes!
+                              : null,
+                          color: Colors.white24,
+                        ),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      color: const Color(0xFF2C5364),
+                      child: const Icon(Icons.person_rounded, size: 60, color: Colors.white24),
+                    ),
                   ),
                   // Overlay Gradient
                   Container(
@@ -327,11 +505,10 @@ class RepoCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Topics
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
-                        children: repo.topics.map((topic) => Padding(
+                        children: repo.topics.take(5).map((topic) => Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

@@ -92,7 +92,18 @@ class StarredListScreen extends StatelessWidget {
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           leading: CircleAvatar(
+            backgroundColor: Colors.white10,
             backgroundImage: NetworkImage(repo.ownerAvatar),
+            onBackgroundImageError: (exception, stackTrace) {
+              // Handle error silently or log if needed
+            },
+            child: ClipOval(
+              child: Image.network(
+                repo.ownerAvatar,
+                errorBuilder: (context, error, stackTrace) => const Icon(Icons.person, color: Colors.white38),
+                fit: BoxFit.cover,
+              ),
+            ),
           ),
           title: Text(
             repo.name.split('/').last,

@@ -20,6 +20,34 @@ class Repo {
     required this.url,
     this.topics = const [],
   });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'description': description,
+      'language': language,
+      'stars': stars,
+      'forks': forks,
+      'ownerAvatar': ownerAvatar,
+      'ownerName': ownerName,
+      'url': url,
+      'topics': topics,
+    };
+  }
+
+  factory Repo.fromJson(Map<String, dynamic> json) {
+    return Repo(
+      name: json['name'],
+      description: json['description'],
+      language: json['language'],
+      stars: json['stars'],
+      forks: json['forks'],
+      ownerAvatar: json['ownerAvatar'],
+      ownerName: json['ownerName'],
+      url: json['url'],
+      topics: List<String>.from(json['topics']),
+    );
+  }
 }
 
 // Global Static Data for Demo
