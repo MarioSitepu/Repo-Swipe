@@ -33,7 +33,10 @@ class _SwipeScreenState extends State<SwipeScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => context.read<RepoProvider>().init());
+    Future.microtask(() {
+      if (!mounted) return;
+      context.read<RepoProvider>().init();
+    });
   }
 
   @override
